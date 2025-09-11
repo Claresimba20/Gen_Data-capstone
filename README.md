@@ -172,3 +172,47 @@ Each satisfaction record links to one survey period in the SurveyPeriods table.
 Data redundancy is minimized by storing repeating information (measures, ethnicities, periods) in separate tables.
 Relationships are managed through foreign keys, ensuring referential integrity.
 The fact table is optimized for analytical queries, while the dimension tables provide descriptive context.
+
+## Loading data into big query
+This helps in data cleaning and the query that I used was:
+CREATE OR REPLACE TABLE `patientproject-471515.patientstatistics.patient_satisfaction_final_cleaned` AS
+SELECT
+    -- Keep only the essential original columns
+    Ethnicity,
+    Geography,
+    Satisfaction_Value,
+
+    -- Split the 'Year' column into two new columns
+
+    SPLIT(Year, '-')[SAFE_OFFSET(0)] AS Start_Year,
+
+    SPLIT(Year, '-')[SAFE_OFFSET(1)] AS End_Year,
+
+    -- Split the 'Period_of_Coverage' column into four new date columns
+
+    TRIM(SUBSTR(SPLIT(Period_of_Coverage, ';')[SAFE_OFFSET(0)], STRPOS(SPLIT(Period_of_Coverage, ';')[SAFE_OFFSET(0)], 'stay:') + 5, STRPOS(SPLIT(Period_of_Coverage, ';')[SAFE_OFFSET(0)], 'to') - STRPOS(SPLIT(Period_of_Coverage, ';')[SAFE_OFFSET(0)], 'stay:') - 5)) AS Hospital_Stay_Start_Date,
+
+    TRIM(SUBSTR(SPLIT(Period_of_Coverage, ';')[SAFE_OFFSET(0)], STRPOS(SPLIT(Period_of_Coverage, ';')[SAFE_OFFSET(0)], 'to') + 2)) AS Hospital_Stay_End_Date,
+
+    TRIM(SUBSTR(SPLIT(Period_of_Coverage, ';')[SAFE_OFFSET(1)], STRPOS(SPLIT(Period_of_Coverage, ';')[SAFE_OFFSET(1)], 'collected') + 10, STRPOS(SPLIT(Period_of_Coverage, ';')[SAFE_OFFSET(1)], 'to') - STRPOS(SPLIT(Period_of_Coverage, ';')[SAFE_OFFSET(1)], 'collected') - 10)) AS Survey_Collection_Start_Date,
+
+    TRIM(SUBSTR(SPLIT(Period_of_Coverage, ';')[SAFE_OFFSET(1)], STRPOS(SPLIT(Period_of_Coverage, ';')[SAFE_OFFSET(1)], 'to') + 2)) AS Survey_Collection_End_Date
+
+FROM
+
+    `patientproject-471515.patientstatistics.patientsatisfaction`;
+
+## Research Questions
+1.How does patient satisfaction vary across different ethnic groups?
+-Compares satisfaction value by ethnicity
+Used a barchart
+2. How has  patient satisfaction changed over time(by year)?
+-Line chart showing satisfaction trend by year
+3. Does the length of stay in the hospital relate to patient satisfaction?
+-Grouped bar chat
+
+## Tableau
+Visualizations have been done on Tableau
+
+
+
